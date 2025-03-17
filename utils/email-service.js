@@ -10,9 +10,21 @@ export const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 
 // Ensure the tmp directory exists
 export async function ensureTmpDir() {
-  const tmpDir = path.join(process.cwd(), "tmp");
+  // In production (serverless environment), use the /tmp directory
+  // which is the only writable directory in AWS Lambda/Vercel
+  const tmpDir =
+    process.env.NODE_ENV === "production"
+      ? "/tmp"
+      : path.join(process.cwd(), "tmp");
+
   try {
-    await mkdir(tmpDir, { recursive: true });
+    // Check if directory exists first
+    try {
+      await fs.promises.access(tmpDir);
+    } catch (error) {
+      // If directory doesn't exist, create it
+      await mkdir(tmpDir, { recursive: true });
+    }
   } catch (err) {
     // Directory already exists or cannot be created
     console.log("Tmp dir check:", err.message);
