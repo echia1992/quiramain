@@ -1,4 +1,3 @@
-"use client";
 import ContactSection from "../components/ContactSection";
 import CustomerHappy from "../components/CustomerHappy";
 import Feature from "../components/Feature";
